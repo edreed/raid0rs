@@ -1,0 +1,5 @@
+# Ignore build artifacts
+/target
+
+# Ignore Python cache files
+**/__pycache__/**
