@@ -47,7 +47,7 @@ done
 RAID5RS="${GITROOT}/target/${BUILD_PROFILE}/raid0rs"
 
 print_banner 'Building "raid0rs" application'
-cargo build
+cargo build "${BUILD_OPTS[@]}"
 
 print_banner 'Starting "raid0rs" application'
 "$RAID5RS" --lcores="${LCORES}" --logflag=raid0rs &
@@ -55,13 +55,10 @@ print_banner 'Starting "raid0rs" application'
 sleep 1
 
 print_banner 'Creating "malloc0" BDev'
-"$SPDKRPC" --plugin raid0rs_plugin  bdev_malloc_create -b "malloc0" 64 4096
+"$SPDKRPC" --plugin raid0rs_plugin  bdev_malloc_create -b "malloc0" 256 4096
 
 print_banner 'Creating "malloc1" BDev'
-"$SPDKRPC" --plugin raid0rs_plugin  bdev_malloc_create -b "malloc1" 64 4096
-
-print_banner 'Creating "malloc2" BDev'
-"$SPDKRPC" --plugin raid0rs_plugin  bdev_malloc_create -b "malloc2" 64 4096
+"$SPDKRPC" --plugin raid0rs_plugin  bdev_malloc_create -b "malloc1" 256 4096
 
 print_banner 'Creating "Raid0Rs" BDev'
 RAID0RS_UUID="$("$SPDKRPC" --plugin raid0rs_plugin \
@@ -69,7 +66,7 @@ RAID0RS_UUID="$("$SPDKRPC" --plugin raid0rs_plugin \
     "Raid0Rs" \
     -s 64KiB \
     -m "${CPUMASK}" \
-    -c malloc0,malloc1,malloc2 \
+    -c malloc0,malloc1 \
     | jq -r .uuid)"
 echo "Created Raid0Rs BDev with UUID: ${RAID0RS_UUID}"
 
@@ -103,7 +100,7 @@ if $NVMF_TARGET; then
     mount -t ext4 "/dev/${DEVICE}n${NVMF_NS}" /mnt/raid0rs
 
     print_banner "Performing I/O on NVMf disk /dev/${DEVICE}"
-    echo "This is the content of the mounted ${DEVICE} disk:" > /mnt/raid0rs/testfile
+    echo "This is the content of the mounted ${DEVICE} disk" > /mnt/raid0rs/testfile
     cat /mnt/raid0rs/testfile
 
     print_banner "Unmounting NVMf disk /dev/${DEVICE}"
@@ -120,38 +117,36 @@ if $NVMF_TARGET; then
 fi
 
 if $UBLK_TARGET; then
-    print_banner 'Creating ublk target'
+    print_banner "Creating ublk target"
     "$SPDKRPC" --plugin raid0rs_plugin ublk_create_target -m "${CPUMASK}"
 
-    print_banner 'Creating ublk0 disk'
-    "$SPDKRPC" --plugin raid0rs_plugin ublk_start_disk "Raid0Rs" 0
+    print_banner "Creating ublk disk"
+    UBLK_ID=$("$SPDKRPC" --plugin raid0rs_plugin ublk_start_disk "Raid0Rs" 0)
+    echo "Created ublk disk with ID: ${UBLK_ID}"
 
-    print_banner 'Formatting ublkb0 disk'
-    mkfs.ext4 /dev/ublkb0
+    print_banner "Formatting ublkb${UBLK_ID} disk"
+    mkfs.ext4 "/dev/ublkb${UBLK_ID}"
 
-    print_banner 'Mounting ublkb0 disk'
+    print_banner "Mounting ublkb${UBLK_ID} disk"
     mkdir -p /mnt/raid0rs
-    mount -t ext4 /dev/ublkb0 /mnt/raid0rs
+    mount -t ext4 "/dev/ublkb${UBLK_ID}" /mnt/raid0rs
 
-    print_banner 'Performing I/O on ublkb0 disk'
-    echo "This is the content of the mounted ublk0 disk" > /mnt/raid0rs/testfile
+    print_banner "Performing I/O on ublkb${UBLK_ID} disk"
+    echo "This is the content of the mounted ublkb${UBLK_ID} disk" > /mnt/raid0rs/testfile
     cat /mnt/raid0rs/testfile
 
-    print_banner 'Unmounting ublkb0 disk'
+    print_banner "Unmounting ublkb${UBLK_ID} disk"
     umount /mnt/raid0rs
 
-    print_banner 'Deleting ublk0 disk'
+    print_banner "Deleting ublkb${UBLK_ID} disk"
     "$SPDKRPC" --plugin raid0rs_plugin ublk_stop_disk 0
 
-    print_banner 'Deleting ublk target'
+    print_banner "Deleting ublk target"
     "$SPDKRPC" --plugin raid0rs_plugin ublk_destroy_target
 fi
 
 print_banner 'Destroying "Raid0Rs" BDev'
 "$SPDKRPC" --plugin raid0rs_plugin  bdev_raid0rs_delete "Raid0Rs"
-
-print_banner 'Destroying "malloc2" BDev'
-"$SPDKRPC" --plugin raid0rs_plugin  bdev_malloc_delete "malloc2"
 
 print_banner 'Destroying "malloc1" BDev'
 "$SPDKRPC" --plugin raid0rs_plugin  bdev_malloc_delete "malloc1"
