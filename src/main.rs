@@ -378,6 +378,9 @@ impl<'child> Raid0RsWorker<'child> {
     }
 }
 
+/// The minimum number of child block devices required for a RAID 0 array.
+const MIN_CHILD_COUNT: usize = 2;
+
 /// A RAID 0 block device as a plugin to the Storage Performance Development Kit (SPDK).
 #[derive(Default)]
 struct Raid0Rs<'child> {
@@ -418,8 +421,8 @@ impl<'child> Raid0Rs<'child> {
         let mut block_size = 0;
         let mut num_blocks = 0;
 
-        // We need at least 3 children
-        if children.len() < 3 {
+        // We need at least 2 children
+        if children.len() < MIN_CHILD_COUNT {
             return Err(EINVAL);
         }
 

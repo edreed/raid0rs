@@ -7,17 +7,17 @@ An application implementing a RAID 0 block device target over NVMe-oF or `ublk` 
 
 First, install the SPDK as described in [`rust-spdk` / Usage][RSUS].
 
-Build and start the `raid0rs` application using 3 RAM disks for a RAID-0 array. You can use the
-`spdk_rpc.sh` script in the `scripts` directory to invoke JSON-RPC calls to configure the application.
+Build and start the `raid0rs` application using at least 2 RAM disks for a RAID-0 array. You can use
+the `spdk_rpc.sh` script in the `scripts` directory to invoke JSON-RPC calls to configure the
+application.
 
 ```sh
 # Start the `raid0rs` application
 cargo run -- --lcores="${LCORES}" &
 
-# Create 3 RAM disks for backing storage
-./scripts/spdk_rpc.sh --plugin raid0rs_plugin  bdev_malloc_create -b "malloc0" 64 4096
-./scripts/spdk_rpc.sh --plugin raid0rs_plugin  bdev_malloc_create -b "malloc1" 64 4096
-./scripts/spdk_rpc.sh --plugin raid0rs_plugin  bdev_malloc_create -b "malloc2" 64 4096
+# Create 2 RAM disks for backing storage
+./scripts/spdk_rpc.sh --plugin raid0rs_plugin  bdev_malloc_create -b "malloc0" 256 4096
+./scripts/spdk_rpc.sh --plugin raid0rs_plugin  bdev_malloc_create -b "malloc1" 256 4096
 
 # Create the RAID 0 disk
 RAID0RS_UUID="$(./scripts/spdk_rpc.sh --plugin raid0rs_plugin \
@@ -25,7 +25,7 @@ RAID0RS_UUID="$(./scripts/spdk_rpc.sh --plugin raid0rs_plugin \
     "Raid0Rs" \
     -s 64KiB \
     -m "${CPUMASK}" \
-    -c malloc0,malloc1,malloc2 \
+    -c malloc0,malloc1 \
     | jq -r .uuid)"
 ```
 
@@ -80,7 +80,6 @@ Clean up and shutdown the application when done.
 ```sh
 ./scripts/spdk_rpc.sh --plugin raid0rs_plugin  bdev_raid0rs_delete "Raid0Rs"
 
-./scripts/spdk_rpc.sh --plugin raid0rs_plugin  bdev_malloc_delete "malloc2"
 ./scripts/spdk_rpc.sh --plugin raid0rs_plugin  bdev_malloc_delete "malloc1"
 ./scripts/spdk_rpc.sh --plugin raid0rs_plugin  bdev_malloc_delete "malloc0"
 
