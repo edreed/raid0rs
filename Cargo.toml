@@ -7,7 +7,7 @@ rust-version = "1.100.0"
 [dependencies]
 event-listener = "5.4.2"
 pastey = "0.2.3"
-serde = "1.0.229"
+serde = "1.0.230"
 spdk = { git = "https://github.com/edreed/rust-spdk", version = "0.1.0", features = ["bdev-malloc", "bdev-module", "json-rpc", "nvmf", "ublk"] }
 spdk-sys = { git = "https://github.com/edreed/rust-spdk", version = "0.1.0" }
 static_init = "1.0.4"
