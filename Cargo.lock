@@ -424,7 +424,7 @@ dependencies = [
 [[package]]
 name = "libanl"
 version = "0.1.0"
-source = "git+https://github.com/edreed/rust-spdk#bb4a531ee3bdb92a36225aee6ab224bd1b6de4c7"
+source = "git+https://github.com/edreed/rust-spdk#300bf79ac0f0eea5c30227ea4b412c00bf3e0e48"
 dependencies = [
  "libanl-macros",
  "libc",
@@ -433,7 +433,7 @@ dependencies = [
 [[package]]
 name = "libanl-macros"
 version = "0.1.0"
-source = "git+https://github.com/edreed/rust-spdk#bb4a531ee3bdb92a36225aee6ab224bd1b6de4c7"
+source = "git+https://github.com/edreed/rust-spdk#300bf79ac0f0eea5c30227ea4b412c00bf3e0e48"
 dependencies = [
  "libc",
  "quote",
@@ -817,7 +817,7 @@ checksum = "3244542535d5de959d90ec55d1b5ff0fd2bb7b1310223907d5f11932847f7b59"
 [[package]]
 name = "spdk"
 version = "0.1.0"
-source = "git+https://github.com/edreed/rust-spdk#bb4a531ee3bdb92a36225aee6ab224bd1b6de4c7"
+source = "git+https://github.com/edreed/rust-spdk#300bf79ac0f0eea5c30227ea4b412c00bf3e0e48"
 dependencies = [
  "aquamarine",
  "bitflags 2.13.2",
@@ -843,7 +843,7 @@ dependencies = [
 [[package]]
 name = "spdk-log"
 version = "0.1.0"
-source = "git+https://github.com/edreed/rust-spdk#bb4a531ee3bdb92a36225aee6ab224bd1b6de4c7"
+source = "git+https://github.com/edreed/rust-spdk#300bf79ac0f0eea5c30227ea4b412c00bf3e0e48"
 dependencies = [
  "pastey",
  "spdk-sys",
@@ -854,7 +854,7 @@ dependencies = [
 [[package]]
 name = "spdk-macros"
 version = "0.1.0"
-source = "git+https://github.com/edreed/rust-spdk#bb4a531ee3bdb92a36225aee6ab224bd1b6de4c7"
+source = "git+https://github.com/edreed/rust-spdk#300bf79ac0f0eea5c30227ea4b412c00bf3e0e48"
 dependencies = [
  "convert_case 0.12.0",
  "libc",
@@ -867,7 +867,7 @@ dependencies = [
 [[package]]
 name = "spdk-sys"
 version = "0.1.0"
-source = "git+https://github.com/edreed/rust-spdk#bb4a531ee3bdb92a36225aee6ab224bd1b6de4c7"
+source = "git+https://github.com/edreed/rust-spdk#300bf79ac0f0eea5c30227ea4b412c00bf3e0e48"
 dependencies = [
  "bindgen",
  "bitfields",

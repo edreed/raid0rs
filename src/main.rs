@@ -15,9 +15,8 @@ use serde::Serialize;
 use spdk::{
     Uuid,
     bdev::{
-        BDev, BDevImpl, BDevOps, ClaimType::ReadManyWriteOne, Descriptor, EventHandler, EventType,
-        IoChannelImpl, IoError, IoRequest, IoResult, IoType, ModuleInstance, ModuleOps, Owned,
-        OwnedBy,
+        BDev, BDevOps, ClaimType::ReadManyWriteOne, Descriptor, EventHandler, EventType, IoError,
+        IoRequest, IoResult, IoType, ModuleInstance, ModuleOps, Owned, OwnedBy,
     },
     env::{CpuCore, CpuSet},
     errors::{EINVAL, ENOTSUP},
@@ -556,20 +555,19 @@ impl<'child> BDevOps for Raid0Rs<'child> {
     }
 
     async fn handle_io<'io>(
-        this: &'io BDevImpl<Self>,
-        _channel: &'io IoChannelImpl<Self::ChannelContext>,
+        &self,
+        _channel: &Self::ChannelContext,
         io: &'io mut IoRequest<Self::IoContext>,
     ) -> IoResult<()> {
         // SAFETY: We "extend" the inferred child BDev lifetime parameter of the `Raid0Rs` structure
         // to match the I/O lifetime since child BDev will live for the processing duration of this
         // I/O request.
-        let this = unsafe { transmute::<&BDevImpl<Raid0Rs<'_>>, &BDevImpl<Raid0Rs<'io>>>(this) };
+        let this = unsafe { transmute::<&Raid0Rs<'_>, &Raid0Rs<'io>>(self) };
 
-        let worker = this
-            .ctx()
-            .get_worker_for_offset(io.offset_blocks(), io.bdev().optimal_io_boundary());
+        let worker =
+            this.get_worker_for_offset(io.offset_blocks(), io.bdev().optimal_io_boundary());
 
-        worker.process_io(io, this.ctx().span_blocks()).await
+        worker.process_io(io, self.span_blocks()).await
     }
 }
 
