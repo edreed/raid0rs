@@ -191,13 +191,7 @@ impl<'io> Raid0RsWorkerInner<'io> {
             CpuCore::current().id()
         );
 
-        // FIXME: How do we avoid this cast here to convince the compiler that the descriptor
-        // reference lives long enough?
-        let child_desc = unsafe {
-            transmute::<&Descriptor<'_, Raid0Rs<'_>>, &'io Descriptor<'_, Raid0Rs<'_>>>(
-                &worker.child_desc,
-            )
-        };
+        let child_desc = &worker.child_desc;
         let child_ch = child_desc.io_channel().expect("channel allocated");
 
         loop {
@@ -217,12 +211,7 @@ impl<'io> Raid0RsWorkerInner<'io> {
                         num_blocks,
                     } => {
                         child_ch
-                            .read_vectored_blocks_at(
-                                child_desc,
-                                &mut *bufs,
-                                offset_blocks,
-                                num_blocks,
-                            )
+                            .read_vectored_blocks_at(child_desc, bufs, offset_blocks, num_blocks)
                             .await
                     }
                     QueuedIo::Write {
