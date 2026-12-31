@@ -55,10 +55,10 @@ print_banner 'Starting "raid0rs" application'
 sleep 1
 
 print_banner 'Creating "malloc0" BDev'
-"$SPDKRPC" --plugin raid0rs_plugin  bdev_malloc_create -b "malloc0" 256 4096
+"$SPDKRPC" --plugin raid0rs_plugin bdev_malloc_create -b "malloc0" 256 4096
 
 print_banner 'Creating "malloc1" BDev'
-"$SPDKRPC" --plugin raid0rs_plugin  bdev_malloc_create -b "malloc1" 256 4096
+"$SPDKRPC" --plugin raid0rs_plugin bdev_malloc_create -b "malloc1" 256 4096
 
 print_banner 'Creating "Raid0Rs" BDev'
 RAID0RS_UUID="$("$SPDKRPC" --plugin raid0rs_plugin \
@@ -146,13 +146,13 @@ if $UBLK_TARGET; then
 fi
 
 print_banner 'Destroying "Raid0Rs" BDev'
-"$SPDKRPC" --plugin raid0rs_plugin  bdev_raid0rs_delete "Raid0Rs"
+"$SPDKRPC" --plugin raid0rs_plugin bdev_raid0rs_delete "Raid0Rs"
 
 print_banner 'Destroying "malloc1" BDev'
-"$SPDKRPC" --plugin raid0rs_plugin  bdev_malloc_delete "malloc1"
+"$SPDKRPC" --plugin raid0rs_plugin bdev_malloc_delete "malloc1"
 
 print_banner 'Destroying "malloc0" BDev'
-"$SPDKRPC" --plugin raid0rs_plugin  bdev_malloc_delete "malloc0"
+"$SPDKRPC" --plugin raid0rs_plugin bdev_malloc_delete "malloc0"
 
 print_banner 'Stopping "raid0rs" application'
-"$SPDKRPC" --plugin raid0rs_plugin  spdk_kill_instance SIGINT
+"$SPDKRPC" --plugin raid0rs_plugin spdk_kill_instance SIGINT

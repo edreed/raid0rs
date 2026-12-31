@@ -12,3 +12,6 @@ spdk = { git = "https://github.com/edreed/rust-spdk", version = "0.1.0", feature
 spdk-sys = { git = "https://github.com/edreed/rust-spdk", version = "0.1.0" }
 static_init = "1.0.4"
 ternary-rs = "1.0.0"
+
+[profile.release]
+debug = 1
